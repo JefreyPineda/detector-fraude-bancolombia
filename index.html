@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detector de Fraude · Bancolombia</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap');
+
+  :root {
+    --amarillo:      #FFD100;
+    --amarillo-hover:#F0C300;
+    --azul:          #002D72;
+    --azul-mid:      #003DA5;
+    --azul-light:    #E8EEF9;
+    --blanco:        #FFFFFF;
+    --gris-bg:       #F4F6FA;
+    --gris-borde:    #D0D8E8;
+    --gris-texto:    #5A6A85;
+    --rojo:          #C0392B;
+    --rojo-bg:       #FDECEA;
+    --rojo-borde:    #F5B7B1;
+    --verde:         #1E8449;
+    --verde-bg:      #E9F7EF;
+    --verde-borde:   #A9DFBF;
+    --naranja:       #B7770D;
+    --naranja-bg:    #FEF9E7;
+    --naranja-borde: #F9E79F;
+    --sombra:        0 2px 12px rgba(0,45,114,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--gris-bg);
+    color: var(--azul);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--azul);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 62px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  }
+  .header-logo {
+    width: 36px; height: 36px;
+    background: var(--amarillo);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .header h1 {
+    color: var(--blanco);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .header-sub {
+    color: rgba(255,255,255,0.55);
+    font-size: 12px;
+    margin-left: auto;
+    font-weight: 500;
+  }
+
+  /* ── CONTENIDO ── */
+  .content { padding: 1.75rem 2rem; max-width: 860px; margin: 0 auto; }
+
+  /* ── STEPS ── */
+  .step-indicator {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    align-items: center;
+  }
+  .step {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--blanco);
+    color: var(--gris-texto);
+    border: 1.5px solid var(--gris-borde);
+    transition: all .2s;
+  }
+  .step.active {
+    background: var(--amarillo);
+    color: var(--azul);
+    border-color: var(--amarillo);
+  }
+  .step-sep { color: var(--gris-borde); font-size: 14px; }
+
+  /* ── CARDS ── */
+  .section {
+    background: var(--blanco);
+    border: 1.5px solid var(--gris-borde);
+    border-radius: 14px;
+    padding: 1.4rem 1.5rem;
+    margin-bottom: 1.1rem;
+    box-shadow: var(--sombra);
+  }
+  .section h2 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--azul);
+  }
+  .section h2 .icon-pill {
+    background: var(--amarillo);
+    border-radius: 6px;
+    width: 26px; height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  /* ── MÉTRICAS ── */
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 1.1rem;
+  }
+  .metric {
+    background: var(--blanco);
+    border: 1.5px solid var(--gris-borde);
+    border-radius: 12px;
+    padding: 1.1rem 1rem;
+    text-align: center;
+    box-shadow: var(--sombra);
+  }
+  .metric-label { font-size: 11px; color: var(--gris-texto); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+  .metric-val { font-size: 28px; font-weight: 700; color: var(--azul); }
+  .metric-val.danger { color: var(--rojo); }
+  .metric-val.warning { color: var(--naranja); }
+
+  /* ── FORMULARIO ── */
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 10px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-label { font-size: 12px; color: var(--azul); font-weight: 700; }
+  .form-label span.req { color: var(--rojo); }
+
+  input[type=text], input[type=number] {
+    width: 100%;
+    padding: 9px 13px;
+    border: 1.5px solid var(--gris-borde);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'Nunito', sans-serif;
+    background: var(--blanco);
+    color: var(--azul);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input:focus {
+    border-color: var(--azul-mid);
+    box-shadow: 0 0 0 3px rgba(0,61,165,.12);
+  }
+  input.error {
+    border-color: var(--rojo);
+    box-shadow: 0 0 0 3px rgba(192,57,43,.10);
+    background: var(--rojo-bg);
+  }
+  .field-error {
+    font-size: 11px;
+    color: var(--rojo);
+    font-weight: 600;
+    min-height: 16px;
+    margin-top: 2px;
+  }
+
+  /* ── BOTONES ── */
+  .btn {
+    padding: 9px 18px;
+    border: 1.5px solid var(--gris-borde);
+    border-radius: 8px;
+    background: var(--blanco);
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 600;
+    color: var(--azul);
+    transition: all .15s;
+  }
+  .btn:hover:not(:disabled) { background: var(--azul-light); border-color: var(--azul-mid); }
+  .btn-primary {
+    background: var(--amarillo);
+    border-color: var(--amarillo);
+    color: var(--azul);
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--amarillo-hover); border-color: var(--amarillo-hover); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-full { width: 100%; padding: 11px; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; border-radius: 10px; }
+  .btn-add {
+    background: var(--azul);
+    color: var(--blanco);
+    border-color: var(--azul);
+    height: 40px;
+    align-self: end;
+    white-space: nowrap;
+  }
+  .btn-add:hover:not(:disabled) { background: var(--azul-mid); border-color: var(--azul-mid); }
+
+  /* ── COLA ── */
+  .queue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 8px;
+  }
+  .t-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 13px;
+    background: var(--azul-light);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--gris-borde);
+    animation: slideIn .2s ease;
+  }
+  @keyframes slideIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+  .t-num { font-size: 11px; color: var(--gris-texto); min-width: 26px; }
+  .t-city { color: var(--gris-texto); font-size: 12px; font-weight: 500; }
+  .btn-del { background: none; border: none; cursor: pointer; color: var(--gris-texto); font-size: 15px; padding: 2px 5px; border-radius: 4px; transition: color .15s, background .15s; }
+  .btn-del:hover { color: var(--rojo); background: var(--rojo-bg); }
+
+  /* ── RESULTADOS ── */
+  .result-header {
+    font-size: 11px;
+    color: var(--gris-texto);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    padding: 4px 10px 10px;
+    display: grid;
+    grid-template-columns: 32px 1fr 120px 100px 95px;
+    gap: 8px;
+    border-bottom: 1.5px solid var(--gris-borde);
+    margin-bottom: 4px;
+  }
+  .result-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 120px 100px 95px;
+    gap: 8px;
+    align-items: center;
+    padding: 9px 10px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--gris-bg);
+    transition: background .15s;
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-row:hover { background: var(--gris-bg); }
+
+  .riesgo-bar { height: 7px; border-radius: 4px; background: #E0E5EE; margin-bottom: 3px; overflow: hidden; }
+  .riesgo-fill { height: 100%; border-radius: 4px; transition: width .5s ease; }
+
+  /* ── BADGES ── */
+  .badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .badge-fraud  { background: var(--rojo-bg);    color: var(--rojo);    border: 1px solid var(--rojo-borde); }
+  .badge-ok     { background: var(--verde-bg);   color: var(--verde);   border: 1px solid var(--verde-borde); }
+  .badge-warn   { background: var(--naranja-bg); color: var(--naranja); border: 1px solid var(--naranja-borde); }
+
+  /* ── PILA ── */
+  .pila-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--gris-bg);
+  }
+  .pila-item:last-child { border-bottom: none; }
+  .lifo-tag {
+    font-size: 10px;
+    background: var(--azul);
+    color: var(--amarillo);
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 700;
+    min-width: 60px;
+    text-align: center;
+    letter-spacing: .3px;
+  }
+
+  /* ── ÁRBOL ── */
+  .tree-wrap { overflow-x: auto; }
+  svg text { font-family: 'Nunito', sans-serif; }
+
+  /* ── ACTIONS ── */
+  .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+
+  .empty {
+    text-align: center;
+    color: var(--gris-texto);
+    font-size: 13px;
+    padding: 2rem 1rem;
+    font-weight: 500;
+  }
+  .empty-icon { font-size: 28px; margin-bottom: 6px; }
+
+  /* ── BANNER ── */
+  .banner {
+    background: linear-gradient(135deg, var(--azul) 60%, var(--azul-mid));
+    border-radius: 12px;
+    padding: 1.1rem 1.5rem;
+    margin-bottom: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--blanco);
+  }
+  .banner-icon { font-size: 28px; }
+  .banner-title { font-size: 14px; font-weight: 700; }
+  .banner-sub { font-size: 12px; color: rgba(255,255,255,.65); margin-top: 2px; }
+  .banner-pill {
+    margin-left: auto;
+    background: var(--amarillo);
+    color: var(--azul);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: .3px;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">🛡️</div>
+  <h1>Detector de Fraude en Transacciones</h1>
+  <span class="header-sub">Cola · Pila · BST</span>
+</div>
+
+<div class="content">
+
+  <div class="banner">
+    <span class="banner-icon">🏦</span>
+    <div>
+      <div class="banner-title">Sistema de Análisis Antifraude</div>
+      <div class="banner-sub">Implementación con estructura de datos: cola FIFO, pila LIFO y árbol BST</div>
+    </div>
+    <span class="banner-pill">Bancolombia</span>
+  </div>
+
+  <div class="step-indicator">
+    <span class="step active" id="step1">1 · Ingresar transacciones</span>
+    <span class="step-sep">›</span>
+    <span class="step" id="step2">2 · Análisis</span>
+    <span class="step-sep">›</span>
+    <span class="step" id="step3">3 · Reporte</span>
+  </div>
+
+  <!-- PANEL INGRESO -->
+  <div id="panel-input">
+    <div class="section">
+      <h2><span class="icon-pill">➕</span> Agregar transacción</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Monto ($COP) <span class="req">*</span></label>
+          <input type="number" id="inp-monto" placeholder="Ej: 4500000" min="1" step="1"
+                 oninput="limpiarError('monto')" onkeydown="handleKeyMonto(event)">
+          <div class="field-error" id="err-monto"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ciudad <span class="req">*</span></label>
+          <input type="text" id="inp-ciudad" placeholder="Ej: Medellín" maxlength="40"
+                 oninput="limpiarError('ciudad')" onkeydown="handleKeyCiudad(event)">
+          <div class="field-error" id="err-ciudad"></div>
+        </div>
+        <button class="btn btn-add" onclick="agregarTransaccion()">➕ Agregar</button>
+      </div>
+      <div id="queue-display" class="queue-list"></div>
+      <button class="btn btn-primary btn-full" onclick="analizarTodo()" id="btn-analizar" disabled>
+        ⚡ Analizar transacciones
+      </button>
+    </div>
+  </div>
+
+  <!-- PANEL RESULTADOS -->
+  <div id="panel-results" style="display:none">
+    <div class="grid-3">
+      <div class="metric">
+        <div class="metric-label">Total transacciones</div>
+        <div class="metric-val" id="m-total">0</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Posibles fraudes</div>
+        <div class="metric-val danger" id="m-fraude">0</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Riesgo promedio</div>
+        <div class="metric-val warning" id="m-riesgo">0</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2><span class="icon-pill">⚠️</span> Análisis de cola (orden de ingreso)</h2>
+      <div class="result-header">
+        <span>#</span><span>Ciudad</span><span>Monto</span><span>Riesgo</span><span>Estado</span>
+      </div>
+      <div id="results-list"></div>
+    </div>
+
+    <div class="section">
+      <h2><span class="icon-pill">📋</span> Auditoría inversa (pila LIFO)</h2>
+      <div id="pila-list"></div>
+    </div>
+
+    <div class="section">
+      <h2><span class="icon-pill">🌳</span> Árbol BST ordenado por monto</h2>
+      <div class="tree-wrap"><svg id="tree-svg" width="720" height="20"></svg></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" onclick="exportarHTML()">⬇ Exportar reporte HTML</button>
+      <button class="btn btn-primary" onclick="reiniciar()">↺ Nueva sesión</button>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<script>
+let cola = [];
+let resultados = [];
+
+// ── FORMATO ──────────────────────────────────────────────
+function fmt(n) {
+  return new Intl.NumberFormat('es-CO', {
+    style: 'currency', currency: 'COP', maximumFractionDigits: 0
+  }).format(n);
+}
+
+// ── VALIDACIÓN ────────────────────────────────────────────
+const CIUDADES_INVALIDAS = ['123', 'test', 'aaa', '???'];
+const REGEX_CIUDAD = /^[a-záéíóúüñA-ZÁÉÍÓÚÜÑ][a-záéíóúüñA-ZÁÉÍÓÚÜÑ\s\-\.\']{1,39}$/;
+
+function validarMonto(valor) {
+  if (valor === '' || valor === null) return 'El monto es obligatorio.';
+  const n = parseFloat(valor);
+  if (isNaN(n))               return 'El monto debe ser un número.';
+  if (n <= 0)                 return 'El monto debe ser mayor a $0.';
+  if (n > 9_999_999_999)      return 'El monto excede el límite permitido.';
+  if (!Number.isInteger(n))   return 'Ingresa un monto sin centavos (número entero).';
+  return null;
+}
+
+function validarCiudad(valor) {
+  const v = valor.trim();
+  if (!v)                              return 'La ciudad es obligatoria.';
+  if (v.length < 2)                    return 'El nombre de ciudad es muy corto.';
+  if (!REGEX_CIUDAD.test(v))           return 'Solo se permiten letras, espacios y guiones.';
+  if (CIUDADES_INVALIDAS.includes(v.toLowerCase())) return 'Ingresa una ciudad válida.';
+  return null;
+}
+
+function mostrarError(campo, msg) {
+  const input = document.getElementById('inp-' + campo);
+  const err   = document.getElementById('err-' + campo);
+  if (msg) {
+    input.classList.add('error');
+    err.textContent = msg;
+  } else {
+    input.classList.remove('error');
+    err.textContent = '';
+  }
+}
+
+function limpiarError(campo) {
+  document.getElementById('inp-' + campo).classList.remove('error');
+  document.getElementById('err-' + campo).textContent = '';
+}
+
+// ── TECLADO ───────────────────────────────────────────────
+function handleKeyMonto(e) {
+  // Bloquear letras y caracteres no numéricos (permitir: dígitos, backspace, tab, flechas, supr)
+  const permitidos = ['Backspace','Delete','Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];
+  if (!permitidos.includes(e.key) && !/^\d$/.test(e.key)) {
+    e.preventDefault();
+  }
+  if (e.key === 'Enter') {
+    document.getElementById('inp-ciudad').focus();
+  }
+}
+
+function handleKeyCiudad(e) {
+  if (e.key === 'Enter') agregarTransaccion();
+}
+
+// ── AGREGAR ───────────────────────────────────────────────
+function agregarTransaccion() {
+  const montoRaw  = document.getElementById('inp-monto').value;
+  const ciudadRaw = document.getElementById('inp-ciudad').value;
+
+  const errMonto  = validarMonto(montoRaw);
+  const errCiudad = validarCiudad(ciudadRaw);
+
+  mostrarError('monto',  errMonto);
+  mostrarError('ciudad', errCiudad);
+
+  if (errMonto || errCiudad) return;
+
+  const monto  = parseInt(montoRaw, 10);
+  const ciudad = ciudadRaw.trim().replace(/\s+/g, ' ');
+
+  cola.push({ monto, ciudad, riesgo: 0 });
+  document.getElementById('inp-monto').value  = '';
+  document.getElementById('inp-ciudad').value = '';
+  document.getElementById('inp-monto').focus();
+  renderCola();
+  document.getElementById('btn-analizar').disabled = cola.length === 0;
+}
+
+function eliminarT(i) {
+  cola.splice(i, 1);
+  renderCola();
+  document.getElementById('btn-analizar').disabled = cola.length === 0;
+}
+
+function renderCola() {
+  const el = document.getElementById('queue-display');
+  if (cola.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📭</div>Sin transacciones aún. Agrega al menos una.</div>`;
+    return;
+  }
+  el.innerHTML = cola.map((t, i) => `
+    <div class="t-item">
+      <span class="t-num">#${i + 1}</span>
+      <span style="font-weight:700;color:var(--azul)">${fmt(t.monto)}</span>
+      <span class="t-city">📍 ${t.ciudad}</span>
+      <button class="btn-del" onclick="eliminarT(${i})" title="Eliminar">✕</button>
+    </div>`).join('');
+}
+
+// ── ANÁLISIS ──────────────────────────────────────────────
+function analizarTodo() {
+  resultados = [];
+  const queue = [...cola];
+  let ciudadAnterior = '';
+
+  queue.forEach(t => {
+    let r = 0;
+    if (t.monto > 5000000) r += 70;
+    if (ciudadAnterior !== '' && ciudadAnterior !== t.ciudad) r += 30;
+    resultados.push({ ...t, riesgo: r });
+    ciudadAnterior = t.ciudad;
+  });
+
+  const fraudes  = resultados.filter(t => t.riesgo >= 70).length;
+  const promedio = resultados.reduce((s, t) => s + t.riesgo, 0) / resultados.length;
+  document.getElementById('m-total').textContent  = resultados.length;
+  document.getElementById('m-fraude').textContent = fraudes;
+  document.getElementById('m-riesgo').textContent = Math.round(promedio);
+
+  // Cola FIFO
+  document.getElementById('results-list').innerHTML = resultados.map((t, i) => {
+    const col   = t.riesgo >= 70 ? '#C0392B' : t.riesgo >= 30 ? '#B7770D' : '#1E8449';
+    const estado = t.riesgo >= 70
+      ? `<span class="badge badge-fraud">🔴 FRAUDE</span>`
+      : t.riesgo >= 30
+      ? `<span class="badge badge-warn">🟡 Revisar</span>`
+      : `<span class="badge badge-ok">🟢 Normal</span>`;
+    return `<div class="result-row">
+      <span style="font-size:11px;color:var(--gris-texto)">#${i + 1}</span>
+      <span style="font-weight:600">${t.ciudad}</span>
+      <span>${fmt(t.monto)}</span>
+      <span>
+        <div class="riesgo-bar">
+          <div class="riesgo-fill" style="width:${Math.min(t.riesgo, 100)}%;background:${col}"></div>
+        </div>
+        <span style="font-size:11px;color:var(--gris-texto)">${t.riesgo} pts</span>
+      </span>
+      ${estado}
+    </div>`;
+  }).join('');
+
+  // Pila LIFO
+  const pila = [...resultados].reverse();
+  document.getElementById('pila-list').innerHTML = pila.map((t, i) => `
+    <div class="pila-item">
+      <span class="lifo-tag">LIFO #${i + 1}</span>
+      <span style="flex:1;font-weight:600">${t.ciudad}</span>
+      <span style="min-width:130px">${fmt(t.monto)}</span>
+      ${t.riesgo >= 70
+        ? `<span class="badge badge-fraud">🔴 FRAUDE</span>`
+        : t.riesgo >= 30
+        ? `<span class="badge badge-warn">🟡 Revisar</span>`
+        : `<span class="badge badge-ok">🟢 Normal</span>`}
+    </div>`).join('');
+
+  dibujarArbol([...resultados]);
+
+  document.getElementById('panel-input').style.display   = 'none';
+  document.getElementById('panel-results').style.display = 'block';
+  ['step1','step2','step3'].forEach(s => document.getElementById(s).classList.remove('active'));
+  document.getElementById('step2').classList.add('active');
+  document.getElementById('step3').classList.add('active');
+}
+
+// ── BST ───────────────────────────────────────────────────
+function insertarBST(nodo, t) {
+  if (!nodo) return { dato: t, izq: null, der: null };
+  if (t.monto < nodo.dato.monto) nodo.izq = insertarBST(nodo.izq, t);
+  else nodo.der = insertarBST(nodo.der, t);
+  return nodo;
+}
+function alturaArbol(nodo) {
+  if (!nodo) return 0;
+  return 1 + Math.max(alturaArbol(nodo.izq), alturaArbol(nodo.der));
+}
+function dibujarArbol(lista) {
+  let raiz = null;
+  lista.forEach(t => { raiz = insertarBST(raiz, t); });
+  const svg  = document.getElementById('tree-svg');
+  const h    = alturaArbol(raiz);
+  const svgH = Math.max(80, h * 90 + 40);
+  svg.setAttribute('height', svgH);
+  let lines = '', nodes = '';
+
+  function draw(nodo, x, y, dx) {
+    if (!nodo) return;
+    if (nodo.izq) {
+      const cx = x - dx, cy = y + 90;
+      lines += `<line x1="${x}" y1="${y+20}" x2="${cx}" y2="${cy-20}" stroke="#D0D8E8" stroke-width="1.5"/>`;
+      draw(nodo.izq, cx, cy, dx / 2);
+    }
+    if (nodo.der) {
+      const cx = x + dx, cy = y + 90;
+      lines += `<line x1="${x}" y1="${y+20}" x2="${cx}" y2="${cy-20}" stroke="#D0D8E8" stroke-width="1.5"/>`;
+      draw(nodo.der, cx, cy, dx / 2);
+    }
+    const fraud = nodo.dato.riesgo >= 70;
+    const warn  = nodo.dato.riesgo >= 30 && nodo.dato.riesgo < 70;
+    const fill   = fraud ? '#FDECEA' : warn ? '#FEF9E7' : '#E9F7EF';
+    const stroke = fraud ? '#F5B7B1' : warn ? '#F9E79F' : '#A9DFBF';
+    const tc     = fraud ? '#C0392B' : warn ? '#B7770D' : '#1E8449';
+    const montoK = (nodo.dato.monto / 1_000_000).toFixed(1) + 'M';
+    nodes += `<g>
+      <rect x="${x-38}" y="${y-22}" width="76" height="44" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+      <text x="${x}" y="${y-4}" text-anchor="middle" font-size="11" font-weight="700" fill="${tc}">${montoK}</text>
+      <text x="${x}" y="${y+13}" text-anchor="middle" font-size="10" fill="${tc}">${nodo.dato.ciudad.substring(0,10)}</text>
+    </g>`;
+  }
+
+  draw(raiz, 360, 30, 160);
+  svg.innerHTML = lines + nodes;
+}
+
+// ── EXPORTAR ──────────────────────────────────────────────
+function exportarHTML() {
+  const fraudes = resultados.filter(t => t.riesgo >= 70).length;
+  const rows = resultados.map(t => {
+    const estado = t.riesgo >= 70
+      ? `<td style="color:#C0392B;font-weight:700">🔴 POSIBLE FRAUDE</td>`
+      : t.riesgo >= 30
+      ? `<td style="color:#B7770D;font-weight:600">🟡 Revisar</td>`
+      : `<td style="color:#1E8449">🟢 Normal</td>`;
+    return `<tr><td>${fmt(t.monto)}</td><td>${t.ciudad}</td><td>${t.riesgo}</td>${estado}</tr>`;
+  }).join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<title>Reporte Antifraude · Bancolombia</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+  body{font-family:'Nunito',sans-serif;padding:2rem;background:#F4F6FA;color:#002D72}
+  .header{background:#002D72;color:#fff;padding:1rem 1.5rem;border-radius:10px;margin-bottom:1.5rem;display:flex;align-items:center;gap:12px}
+  .badge-yellow{background:#FFD100;color:#002D72;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-left:auto}
+  h1{font-size:18px;margin:0}
+  .sub{color:rgba(255,255,255,.6);font-size:12px;margin-top:2px}
+  .stats{display:flex;gap:12px;margin-bottom:1.5rem}
+  .stat{background:#fff;padding:.9rem 1.25rem;border-radius:8px;border:1.5px solid #D0D8E8;flex:1}
+  .stat-label{font-size:11px;color:#5A6A85;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+  .stat-val{font-size:24px;font-weight:700}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,45,114,.08)}
+  th{background:#002D72;color:#FFD100;padding:10px 14px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  td{padding:9px 14px;font-size:13px;border-bottom:1px solid #F4F6FA;font-weight:600}
+  tr:last-child td{border-bottom:none}
+</style></head><body>
+<div class="header">
+  <span style="font-size:24px">🛡️</span>
+  <div><h1>Reporte de Detección de Fraude</h1><div class="sub">Generado el ${new Date().toLocaleString('es-CO')}</div></div>
+  <span class="badge-yellow">Bancolombia</span>
+</div>
+<div class="stats">
+  <div class="stat"><div class="stat-label">Total transacciones</div><div class="stat-val">${resultados.length}</div></div>
+  <div class="stat"><div class="stat-label">Posibles fraudes</div><div class="stat-val" style="color:#C0392B">${fraudes}</div></div>
+  <div class="stat"><div class="stat-label">Riesgo promedio</div><div class="stat-val">${Math.round(resultados.reduce((s,t)=>s+t.riesgo,0)/resultados.length)}</div></div>
+</div>
+<table>
+  <tr><th>Monto</th><th>Ciudad</th><th>Riesgo</th><th>Estado</th></tr>
+  ${rows}
+</table>
+</body></html>`;
+
+  const blob = new Blob([html], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'reporte_fraude_bancolombia.html';
+  a.click();
+}
+
+// ── REINICIAR ─────────────────────────────────────────────
+function reiniciar() {
+  cola = []; resultados = [];
+  renderCola();
+  document.getElementById('panel-input').style.display   = 'block';
+  document.getElementById('panel-results').style.display = 'none';
+  ['step2','step3'].forEach(s => document.getElementById(s).classList.remove('active'));
+  document.getElementById('step1').classList.add('active');
+  document.getElementById('btn-analizar').disabled = true;
+  limpiarError('monto');
+  limpiarError('ciudad');
+}
+
+// Init
+renderCola();
+</script>
+</body>
+</html>
